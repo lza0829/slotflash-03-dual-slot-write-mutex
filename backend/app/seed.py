@@ -6,6 +6,7 @@ from app.services.common import now_iso
 def seed_if_empty() -> None:
     conn = connect()
     init_schema(conn)
+    conn.commit()  # 迁移（总线占用行/世代戳列）无论库是否为空都要落盘
     n = conn.execute("SELECT COUNT(*) AS c FROM boards").fetchone()["c"]
     if n:
         conn.close()

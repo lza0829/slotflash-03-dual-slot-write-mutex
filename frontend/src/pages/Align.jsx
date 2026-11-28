@@ -31,6 +31,7 @@ export default function Align() {
   const slots = data.闪槽投影 || [];
   const boots = data.启动链投影 || [];
   const orders = data.写闪近单 || [];
+  const bus = data.总线投影 || [];
   const policy = data.回退拨 || {};
 
   return (
@@ -39,8 +40,36 @@ export default function Align() {
         <h1>校验屏</h1>
         <p className="muted">把闪槽角色、启动链色、近单状态拉到同一屏对读。</p>
         <p className="mono">
-          回退拨：{policy.mode || "—"} / {policy.hold_sec ?? "—"}s
+          写席口径：{data.口径 || "—"}　回退拨：{policy.mode || "—"} / {policy.hold_sec ?? "—"}s
         </p>
+      </section>
+
+      <section className="panel">
+        <h2>总线投影</h2>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>板卡</th>
+              <th>持线单</th>
+              <th>世代戳</th>
+              <th>可否开单</th>
+              <th>在写席数</th>
+              <th>双席同写</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bus.map((r) => (
+              <tr key={r.board_id}>
+                <td>{r.board_name}</td>
+                <td>{r.holder_order_id ? `#${r.holder_order_id}` : "—"}</td>
+                <td className="cyan">{r.generation}</td>
+                <td>{r.可否开单}</td>
+                <td>{r.writing_seats}</td>
+                <td className={r.双席同写 === "是" ? "coral" : ""}>{r.双席同写}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section className="panel">
@@ -102,12 +131,13 @@ export default function Align() {
               <th>板卡</th>
               <th>目标槽</th>
               <th>状态</th>
+              <th>世代</th>
             </tr>
           </thead>
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={4} className="muted">
+                <td colSpan={5} className="muted">
                   暂无近单
                 </td>
               </tr>
@@ -118,6 +148,7 @@ export default function Align() {
                   <td>#{r.board_id}</td>
                   <td>{r.target_slot}</td>
                   <td>{r.status}</td>
+                  <td className="cyan">{r.bus_generation ?? "—"}</td>
                 </tr>
               ))
             )}
